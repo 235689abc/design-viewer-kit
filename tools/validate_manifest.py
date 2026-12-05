@@ -130,6 +130,17 @@ def main() -> None:
                 for ref in feature.get("flows", []) or []:
                     if ref not in flow_id_set:
                         errors.append(f"{feature_id}: unknown flow ref {ref}")
+                linkage = feature.get("linkage")
+                if linkage is not None:
+                    if not isinstance(linkage, dict):
+                        errors.append(f"{feature_id}: linkage must be an object")
+                    else:
+                        for lk_key in ("frontend", "backend", "database", "admin"):
+                            lk_val = linkage.get(lk_key)
+                            if lk_val is not None and str(lk_val) not in {"done", "partial", "missing", "na"}:
+                                errors.append(
+                                    f"{feature_id}: linkage.{lk_key} must be done|partial|missing|na"
+                                )
                 check_issues(feature, feature_id)
 
     if errors:

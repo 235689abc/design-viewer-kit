@@ -29,15 +29,31 @@ export type Issue = {
   href?: string;
 };
 
+export type LinkageState = 'done' | 'partial' | 'missing' | 'na';
+
+export type FeatureLinkage = {
+  frontend?: LinkageState;
+  backend?: LinkageState;
+  database?: LinkageState;
+  admin?: LinkageState;
+};
+
 /**
- * 可选的功能盘点条目:把「功能」映射到承载它的 flows(id 引用)。
+ * 可选的功能盘点条目:把「产品功能」映射到承载它的 flows、入口与四端联调状态。
  * 仅透传展示用,不参与 CRUD 投影。
  */
 export type Feature = {
   id: string;
   name_en: string;
   name_zh: string;
+  group?: string;
+  group_en?: string;
+  summary_zh?: string;
+  summary_en?: string;
   status?: string;
+  entry_ui?: string[];
+  entry_admin?: string[];
+  linkage?: FeatureLinkage;
   flows?: string[];
   notes?: string;
   issues?: Issue[];
