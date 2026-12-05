@@ -506,6 +506,7 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--dv-text-2);
+  white-space: nowrap;
 }
 
 .dv-mono-id {
@@ -573,11 +574,12 @@
   gap: 3px;
   font-size: 10.5px;
   font-weight: 700;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: var(--dv-r-pill);
   border: 1px solid var(--dv-border-strong);
   background: var(--dv-surface);
   color: var(--dv-text);
+  white-space: nowrap;
 }
 
 .dv-link-done {
