@@ -74,6 +74,8 @@ export function InteractiveArchCanvas(props: {
   );
   const [hovered, setHovered] = useState<FocusSelection | null>(null);
   const [showAllTables, setShowAllTables] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const shellRef = useRef<HTMLElement | null>(null);
 
   // Keep pinned selection valid if project data reloads
   useEffect(() => {
@@ -309,6 +311,54 @@ export function InteractiveArchCanvas(props: {
     };
   }, [viewMode, measureEdges]);
 
+  const toggleFullscreen = useCallback(() => {
+    setIsFullscreen((prev) => {
+      const next = !prev;
+      const el = shellRef.current;
+      if (next) {
+        if (el && typeof el.requestFullscreen === 'function' && !document.fullscreenElement) {
+          el.requestFullscreen().catch(() => {
+            // Fallback cleanly to fixed viewport overlay when native fullscreen is unavailable
+          });
+        }
+      } else if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFullscreen(false);
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    };
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        // Keep sync when user exits native fullscreen via browser Escape
+        setIsFullscreen(false);
+      }
+      window.requestAnimationFrame(measureEdges);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFsChange);
+    const t = window.setTimeout(measureEdges, 80);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.clearTimeout(t);
+      window.requestAnimationFrame(measureEdges);
+    };
+  }, [isFullscreen, measureEdges]);
+
   // Selected entity details for the Inspector Panel
   const inspectedFeature: CapabilityNode | null =
     pinned?.kind === 'feature' ? graph.capabilities.find((c) => c.id === pinned.id) ?? null : null;
@@ -336,7 +386,10 @@ export function InteractiveArchCanvas(props: {
   }, [visibleCapabilities]);
 
   return (
-    <section className={`dv-arch-shell ${compact ? 'is-compact' : ''}`}>
+    <section
+      ref={shellRef}
+      className={`dv-arch-shell ${compact ? 'is-compact' : ''} ${isFullscreen ? 'is-fullscreen' : ''}`}
+    >
       {/* Control Toolbar */}
       <div className="dv-arch-toolbar">
         <div className="dv-arch-tabs" role="tablist" aria-label={bi(locale, 'Architecture view mode', '架构视图模式')}>
@@ -382,6 +435,15 @@ export function InteractiveArchCanvas(props: {
               {bi(locale, 'Show all edges', '显示全图连线')}
             </button>
           )}
+          <button
+            type="button"
+            className={`dv-arch-fs-btn ${isFullscreen ? 'is-active' : ''}`}
+            onClick={toggleFullscreen}
+            aria-pressed={isFullscreen}
+            title={bi(locale, isFullscreen ? 'Exit fullscreen (Esc)' : 'Open panorama fullscreen', isFullscreen ? '退出全屏 (Esc)' : '全屏查看全景图')}
+          >
+            {isFullscreen ? bi(locale, '✕ Exit Fullscreen', '✕ 退出全屏') : bi(locale, '⛶ Fullscreen', '⛶ 全屏查看')}
+          </button>
         </div>
       </div>
 

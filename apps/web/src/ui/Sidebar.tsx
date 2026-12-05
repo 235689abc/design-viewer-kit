@@ -19,7 +19,8 @@ type NavGroup = {
   items: NavItem[];
 };
 
-export function Sidebar() {
+export function Sidebar(props: { collapsed?: boolean; onToggleCollapse?: () => void }) {
+  const { collapsed = false, onToggleCollapse } = props;
   const [locale] = useLocale();
   const { data } = useProjectData();
 
@@ -84,7 +85,20 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${collapsed ? 'is-collapsed' : ''}`} aria-hidden={collapsed}>
+      {onToggleCollapse && (
+        <div className="sidebar-header">
+          <span className="sidebar-header-title">{bi(locale, 'Navigation', '导航目录')}</span>
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={onToggleCollapse}
+            title={bi(locale, 'Collapse navigation', '收起左侧导航')}
+          >
+            «
+          </button>
+        </div>
+      )}
       <nav className="sidebar-nav" aria-label={bi(locale, 'Primary Navigation', '主导航')}>
         {groups.map((group) => (
           <div key={group.key} className="nav-group">

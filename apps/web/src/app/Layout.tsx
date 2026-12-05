@@ -1,8 +1,19 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../ui/Sidebar';
 import { useProjectData } from './useProjectData';
 import { useLocale, bi } from './i18n';
+
+const SIDEBAR_STORAGE_KEY = 'dv_sidebar_collapsed';
+
+function readInitialSidebarCollapsed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export function Layout() {
   const navigate = useNavigate();
@@ -11,6 +22,18 @@ export function Layout() {
   const [globalKeyword, setGlobalKeyword] = useState('');
   const [searchHint, setSearchHint] = useState('');
   const [reloading, setReloading] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readInitialSidebarCollapsed);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, sidebarCollapsed ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+    // Notify any layout-sensitive canvases (e.g. SVG edge measurements) after grid transition
+    const t = window.setTimeout(() => window.dispatchEvent(new Event('resize')), 220);
+    return () => window.clearTimeout(t);
+  }, [sidebarCollapsed]);
 
   const flows = useMemo(() => data?.flows ?? [], [data]);
   const tables = useMemo(() => data?.tables ?? [], [data]);
@@ -97,6 +120,16 @@ export function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
+        <button
+          type="button"
+          className="topbar-btn topbar-nav-toggle"
+          aria-expanded={!sidebarCollapsed}
+          aria-label={bi(locale, sidebarCollapsed ? 'Expand navigation sidebar' : 'Collapse navigation sidebar', sidebarCollapsed ? '展开左侧导航' : '收起左侧导航')}
+          title={bi(locale, sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation', sidebarCollapsed ? '展开左侧导航' : '收起左侧导航')}
+          onClick={() => setSidebarCollapsed((v) => !v)}
+        >
+          {sidebarCollapsed ? bi(locale, '» Menu', '» 展开导航') : bi(locale, '« Hide', '« 收起导航')}
+        </button>
         <a className="topbar-brand" href="/">
           <span className="brand-mark" aria-hidden="true">S</span>
           <span>
@@ -142,8 +175,8 @@ export function Layout() {
         </button>
       </header>
       {searchHint && <div className="topbar-hint">{searchHint}</div>}
-      <div className="app-body">
-        <Sidebar />
+      <div className={`app-body ${sidebarCollapsed ? 'is-sidebar-collapsed' : ''}`}>
+        <Sidebar collapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed((v) => !v)} />
         <main className="main-content">
           <div className="page-container">
             <Outlet />

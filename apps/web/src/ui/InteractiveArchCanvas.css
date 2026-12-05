@@ -7,6 +7,27 @@
   margin-bottom: var(--dv-sp-5);
 }
 
+.dv-arch-shell.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  margin: 0;
+  padding: var(--dv-sp-4) var(--dv-sp-5);
+  background: #ffffff;
+  overflow: auto;
+}
+
+.dv-arch-shell.is-fullscreen .dv-map-canvas {
+  gap: 72px;
+}
+
+.dv-arch-shell.is-fullscreen .dv-arch-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-color: var(--dv-text);
+}
+
 .dv-arch-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -79,6 +100,24 @@
 
 .dv-arch-clear-btn:hover {
   background: var(--dv-surface-3);
+}
+
+.dv-arch-fs-btn {
+  border: 1.5px solid var(--dv-text);
+  border-radius: var(--dv-r-2);
+  background: var(--dv-surface);
+  color: var(--dv-text);
+  padding: 6px 11px;
+  font-size: var(--dv-fs-1);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dv-arch-fs-btn:hover,
+.dv-arch-fs-btn.is-active {
+  background: var(--dv-accent);
+  color: var(--dv-accent-contrast);
 }
 
 .dv-arch-groups {
